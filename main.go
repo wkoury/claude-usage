@@ -160,8 +160,16 @@ func printRow(label string, pct int, resetAt time.Time, hasReset bool) {
 }
 
 func main() {
-	// Refresh if missing or stale (> 5 min).
-	if !isFresh(5 * time.Minute) {
+	// Refresh if missing or stale (> 5 min), or if a reset has already passed.
+	needRefresh := !isFresh(5 * time.Minute)
+	if !needRefresh {
+		if d, err := readCache(); err == nil && d.hasReset {
+			if time.Now().After(d.reset5h) || time.Now().After(d.reset7d) {
+				needRefresh = true
+			}
+		}
+	}
+	if needRefresh {
 		if err := exec.Command("bash", fetchScript).Run(); err != nil {
 			fmt.Fprintf(os.Stderr, "warning: fetch failed: %v\n", err)
 		}

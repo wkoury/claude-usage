@@ -6,6 +6,9 @@ PREFIX  := /usr/local/bin
 build:
 	go build -o $(BIN) .
 
+run:
+	go run .
+
 lint:
 	staticcheck ./...
 
